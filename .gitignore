@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Helm
+*.tgz
+.helmignore
+
+# Temporary files
+*.tmp
+*.bak
