@@ -1,0 +1,248 @@
+groups:
+  - name: "Configuration"
+    description: "Application configuration"
+  - name: "Storage"
+    description: "Storage configuration"
+  - name: "Networking"
+    description: "Network configuration"
+  - name: "Resources"
+    description: "Resource limits and requests"
+
+questions:
+  # Image Configuration
+  - variable: image.repository
+    label: "Docker Image Repository"
+    description: "Docker image repository"
+    group: "Configuration"
+    schema:
+      type: string
+      default: "erix12/rdt-client-manual-download"
+      required: true
+
+  - variable: image.tag
+    label: "Image Tag"
+    description: "Docker image tag"
+    group: "Configuration"
+    schema:
+      type: string
+      default: "latest"
+      required: true
+
+  - variable: image.pullPolicy
+    label: "Image Pull Policy"
+    description: "When to pull the image"
+    group: "Configuration"
+    schema:
+      type: string
+      default: "Always"
+      enum:
+        - value: "Always"
+          description: "Always pull the image"
+        - value: "IfNotPresent"
+          description: "Pull if not present"
+        - value: "Never"
+          description: "Never pull"
+
+  # Storage Configuration
+  - variable: persistence.downloads.enabled
+    label: "Enable Downloads Storage"
+    description: "Enable persistent storage for downloads"
+    group: "Storage"
+    schema:
+      type: boolean
+      default: true
+
+  - variable: persistence.downloads.hostPath
+    label: "Downloads Directory"
+    description: "Path on TrueNAS host for downloads (e.g., /mnt/pool/downloads)"
+    group: "Storage"
+    schema:
+      type: hostpath
+      required: true
+      default: "/mnt/pool/downloads"
+      show_if: [["persistence.downloads.enabled", "=", true]]
+
+  - variable: persistence.database.enabled
+    label: "Enable Database Storage"
+    description: "Enable persistent storage for database"
+    group: "Storage"
+    schema:
+      type: boolean
+      default: true
+
+  - variable: persistence.database.hostPath
+    label: "Database Directory"
+    description: "Path on TrueNAS host for database (e.g., /mnt/pool/appdata/rdt-client)"
+    group: "Storage"
+    schema:
+      type: hostpath
+      required: true
+      default: "/mnt/pool/appdata/rdt-client"
+      show_if: [["persistence.database.enabled", "=", true]]
+
+  # Networking
+  - variable: service.type
+    label: "Service Type"
+    description: "How the service will be exposed"
+    group: "Networking"
+    schema:
+      type: string
+      default: "LoadBalancer"
+      enum:
+        - value: "ClusterIP"
+          description: "ClusterIP (internal only)"
+        - value: "NodePort"
+          description: "NodePort (accessible via node IP)"
+        - value: "LoadBalancer"
+          description: "LoadBalancer (recommended for TrueNAS)"
+
+  - variable: service.port
+    label: "Service Port"
+    description: "Port to expose the service on"
+    group: "Networking"
+    schema:
+      type: int
+      default: 6500
+      min: 1024
+      max: 65535
+      required: true
+
+  # Ingress Configuration
+  - variable: ingress.enabled
+    label: "Enable Ingress"
+    description: "Enable ingress for external access with reverse proxy"
+    group: "Networking"
+    schema:
+      type: boolean
+      default: false
+
+  - variable: ingress.className
+    label: "Ingress Class Name"
+    description: "Ingress controller class (e.g., nginx, traefik)"
+    group: "Networking"
+    schema:
+      type: string
+      default: "nginx"
+      show_if: [["ingress.enabled", "=", true]]
+
+  - variable: ingress.hosts
+    label: "Ingress Hosts"
+    description: "Hostname for accessing the application"
+    group: "Networking"
+    schema:
+      type: list
+      default: []
+      show_if: [["ingress.enabled", "=", true]]
+      items:
+        - variable: host
+          label: "Host"
+          schema:
+            type: string
+            default: "rdt.example.com"
+            required: true
+
+  # Environment Variables
+  - variable: env.LOG_LEVEL
+    label: "Log Level"
+    description: "Application logging level"
+    group: "Configuration"
+    schema:
+      type: string
+      default: "Warning"
+      enum:
+        - value: "Error"
+          description: "Errors only"
+        - value: "Warning"
+          description: "Warnings and errors (recommended)"
+        - value: "Information"
+          description: "Info, warnings, and errors"
+        - value: "Debug"
+          description: "All logs (verbose, for troubleshooting)"
+
+  - variable: env.BASE_PATH
+    label: "Base Path"
+    description: "Base path for reverse proxy (leave empty for root)"
+    group: "Configuration"
+    schema:
+      type: string
+      default: ""
+
+  # Security Context
+  - variable: securityContext.runAsUser
+    label: "Run as User ID"
+    description: "User ID to run the container as (TrueNAS default: 568)"
+    group: "Configuration"
+    schema:
+      type: int
+      default: 568
+      min: 1
+      max: 65535
+
+  - variable: securityContext.runAsGroup
+    label: "Run as Group ID"
+    description: "Group ID to run the container as (TrueNAS default: 568)"
+    group: "Configuration"
+    schema:
+      type: int
+      default: 568
+      min: 1
+      max: 65535
+
+  - variable: securityContext.fsGroup
+    label: "Filesystem Group ID"
+    description: "Group ID for filesystem permissions (TrueNAS default: 568)"
+    group: "Configuration"
+    schema:
+      type: int
+      default: 568
+      min: 1
+      max: 65535
+
+  # Resource Limits
+  - variable: resources.limits.cpu
+    label: "CPU Limit"
+    description: "Maximum CPU allocation (e.g., 1000m = 1 CPU core)"
+    group: "Resources"
+    schema:
+      type: string
+      default: "1000m"
+
+  - variable: resources.limits.memory
+    label: "Memory Limit"
+    description: "Maximum memory allocation (e.g., 1Gi = 1 GB)"
+    group: "Resources"
+    schema:
+      type: string
+      default: "1Gi"
+
+  - variable: resources.requests.cpu
+    label: "CPU Request"
+    description: "Minimum CPU allocation (e.g., 100m = 0.1 CPU core)"
+    group: "Resources"
+    schema:
+      type: string
+      default: "100m"
+
+  - variable: resources.requests.memory
+    label: "Memory Request"
+    description: "Minimum memory allocation (e.g., 256Mi = 256 MB)"
+    group: "Resources"
+    schema:
+      type: string
+      default: "256Mi"
+
+  # Restart Policy
+  - variable: deployment.restartPolicy
+    label: "Restart Policy"
+    description: "Pod restart policy"
+    group: "Configuration"
+    schema:
+      type: string
+      default: "Always"
+      enum:
+        - value: "Always"
+          description: "Always restart"
+        - value: "OnFailure"
+          description: "Restart on failure"
+        - value: "Never"
+          description: "Never restart"
